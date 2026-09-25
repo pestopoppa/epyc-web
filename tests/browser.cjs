@@ -44,6 +44,27 @@ const root = path.resolve(__dirname, "..");
     await page.goto("http://127.0.0.1:" + server.address().port);
     await page.waitForSelector("[data-model]");
     assert.equal(await page.locator(".card").count(), 6);
+    const quantByModel = {
+      qwen38: "Q8_0",
+      qwen36: "Q8_0",
+      "qwen-vl": "Q4_K_M",
+      "qwen36-cpu": "Q8_0",
+      stt: "F16",
+      tts: "Q8_0 talker + Q8_0 codec",
+    };
+    for (const [id, quant] of Object.entries(quantByModel)) {
+      const card = page
+        .locator('[data-model="' + id + '"]')
+        .locator("xpath=ancestor::article");
+      assert.equal(
+        await card.locator(".card-recipe strong").innerText(),
+        quant,
+      );
+      assert.match(
+        await card.locator(".card-recipe").innerText(),
+        /WEIGHT QUANTIZATION/,
+      );
+    }
     await page.screenshot({
       path: "/tmp/epyc-web-desktop.png",
       fullPage: true,
@@ -94,6 +115,10 @@ const root = path.resolve(__dirname, "..");
       "tts",
     ]) {
       await page.locator('[data-model="' + id + '"]').click();
+      assert.equal(
+        await page.locator(".detail-quant strong").innerText(),
+        quantByModel[id],
+      );
       assert.equal(
         await page.locator('[data-tab="performance"].active').count(),
         1,

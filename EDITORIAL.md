@@ -44,6 +44,11 @@ concurrency separately from configured slots. Native-MTP cells display their
 actual context allocation alongside the generation-limit column label. Speech
 uses CPU threads × audio workload at np=1; LLM context has no meaning there.
 
+Each card names its weight quantization separately from the acceleration or
+workload recipe, and repeats it in the opened workspace. The measured weights
+are Q8_0 for both Qwen3.8 and Qwen3.6 (GPU and CPU), Q4_K_M for Qwen3-VL,
+F16 for Whisper, and Q8_0 for both the TTS talker and codec/tokenizer.
+
 ## Sources reviewed
 
 Paths below are relative to epyc-inference-research.
