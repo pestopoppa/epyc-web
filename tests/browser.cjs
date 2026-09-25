@@ -43,12 +43,13 @@ const root = path.resolve(__dirname, "..");
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("http://127.0.0.1:" + server.address().port);
     await page.waitForSelector("[data-model]");
-    assert.equal(await page.locator(".card").count(), 6);
+    assert.equal(await page.locator(".card").count(), 7);
     const quantByModel = {
       qwen38: "Q8_0",
       qwen36: "Q8_0",
       "qwen-vl": "Q4_K_M",
       "qwen36-cpu": "Q8_0",
+      "flash-next": "UD-IQ4_XS",
       stt: "F16",
       tts: "Q8_0 talker + Q8_0 codec",
     };
@@ -98,7 +99,7 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator("pre").innerText(), /--spec-draft-n-max 4/);
     await page.keyboard.press("Escape");
     await page.locator("[data-filter=cpu]").click();
-    assert.equal(await page.locator(".card").count(), 3);
+    assert.equal(await page.locator(".card").count(), 4);
     await page.locator("input").fill("whisper");
     assert.equal(await page.locator(".card").count(), 1);
     await page.locator("[data-model=stt]").click();
@@ -106,11 +107,19 @@ const root = path.resolve(__dirname, "..");
     await page.keyboard.press("Escape");
     await page.locator("input").fill("");
     await page.locator("[data-filter=all]").click();
+    await page.locator('[data-model="flash-next"]').click();
+    assert.match(await page.locator(".panel").innerText(), /75.50%/);
+    assert.match(await page.locator(".panel").innerText(), /65.13%/);
+    assert.equal(await page.locator(".performance-grid .missing").count(), 1);
+    await page.locator('[data-tab="evidence"]').click();
+    assert.match(await page.locator(".panel").innerText(), /151\/200/);
+    await page.keyboard.press("Escape");
     for (const id of [
       "qwen38",
       "qwen36",
       "qwen-vl",
       "qwen36-cpu",
+      "flash-next",
       "stt",
       "tts",
     ]) {
@@ -155,7 +164,7 @@ const root = path.resolve(__dirname, "..");
     });
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: six model workspaces, all sections, matrix metrics, filters, search, Escape, desktop and mobile.",
+      "PASS: seven model workspaces, all sections, matrix metrics, filters, search, Escape, desktop and mobile.",
     );
   } finally {
     if (browser) await browser.close();

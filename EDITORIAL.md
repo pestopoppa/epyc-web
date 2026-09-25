@@ -49,6 +49,15 @@ workload recipe, and repeats it in the opened workspace. The measured weights
 are Q8_0 for both Qwen3.8 and Qwen3.6 (GPU and CPU), Q4_K_M for Qwen3-VL,
 F16 for Whisper, and Q8_0 for both the TTS talker and codec/tokenizer.
 
+Flash-Next is the seventh card. It is an active production CPU critic (port 8074)
+using the three-shard UD-IQ4_XS file and a shared Q8_0 MTP head. The frozen-v10
+quality runs are 151/200 MMLU-Pro at cap 8192 and 127/195 GPQA at cap 16384;
+both had zero truncated responses. These caps limit generated output, not model
+context. The September 24 CPU np × context sweep was explicitly skipped, so the
+card marks that throughput matrix unmeasured. The September 21 52.661 tok/s
+post-BIOS result belongs to ef81196d5 and a different IQ4_XS-uniform target
+file; it is linked for provenance but cannot headline the frozen production card.
+
 ## Sources reviewed
 
 Paths below are relative to epyc-inference-research.

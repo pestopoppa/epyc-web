@@ -1,7 +1,7 @@
 # AMD AI Lab
 
 A compact dark model catalog leading with the best measured accelerated recipes
-and six model/hardware workspaces. Static HTML,
+and seven model/hardware workspaces. Static HTML,
 CSS and JavaScript; no build step or external font dependency.
 
 ## Review
@@ -19,6 +19,8 @@ The hub serves a committed snapshot in epyc-root's
   wall aggregate, draft acceptance, whole-device VRAM and context allocation.
 - Qwen3-VL-30B: text-only qualification concurrency curve.
 - Qwen3.6-35B on EPYC: short-request CPU qualification with sample range and settings.
+- Qwen3.8-Flash-Next on EPYC: frozen-v10 MMLU-Pro/GPQA quality results and an
+  explicitly unmeasured CPU concurrency/context throughput grid.
 - Whisper: CPU thread/affinity sweep for short and long audio.
 - Qwen TTS: PCM first-packet latency and real-time factor by thread count.
 
@@ -37,7 +39,7 @@ Unmeasured dimensions are stated, not populated with estimated results.
 ## Validation
 
 `node --check app.js` and `git diff --check` are basic checks.
-`node tests/browser.cjs` exercises all six workspaces, every section, matrix
+`node tests/browser.cjs` exercises all seven workspaces, every section, matrix
 metrics, filtering, search, Escape dismissal and desktop/mobile overflow.
 Install Playwright in your development environment, or set PLAYWRIGHT_MODULE
 to an existing installation. Screenshots are written to /tmp/epyc-web-*.png.
