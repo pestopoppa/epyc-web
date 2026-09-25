@@ -4,6 +4,46 @@ The page groups measurements by model/hardware, rather than presenting every
 experiment as an independent model. Opening a card adds charts, full tables,
 configuration and provenance.
 
+## Performance-first presentation
+
+The operator's commercial goal is implementation consulting. Lead with the best
+measured configuration, including its drafter or native MTP. Qwen3.8 opens on the
+80.87 tok/s DFlash2 qualification curve (up to 184.48 summed decode tok/s at np8).
+Long-context MTP remains an explicitly dated alternative, not the headline.
+Qwen3.6 GPU leads with the best observed per-request cell, 104.8 tok/s, split KV,
+L8192, n=1; its separate 229.6 aggregate result is np8/L2048. TTS leads with the
+24-thread 75 ms median, range 74–76 ms. Do not cherry-pick individual repetitions
+instead of reporting their median, or combine maxima from different cells into
+a fictional configuration. Claims are best measured in the represented study,
+not universal hardware limits or a guarantee for a customer's workload.
+
+### Expanded maximum-performance audit
+
+Reviewed September 8 27B/35B champion sweeps, September 21 post-BIOS sweeps
+and qualification, freeze identity and lineage, September 24 native-MTP grids,
+July GPU probes, CPU qualification and speech sweeps. The 35B predecessor reached
+112.676 tok/s (np1, n=6) and 310.958 summed decode tok/s (np16, n=3) at total
+context 16,384. These are real September 8 results on ef81196d5, pre-BIOS, two
+commits behind frozen ffc1bac82. One intervening commit changes GPU MoE routing;
+the old results cannot be relabeled as final-v10 measurements.
+
+The September 21 35B qualification is CPU-only. No later max-performance 35B GPU
+sweep on the final frozen build was located. September 24 is the strongest
+located exact-v10 matrix, not a hardware ceiling. Earlier 27B 185.07 summed
+tok/s likewise belongs to ef81196d5 at context 16,384, whereas the final
+qualification reaches 184.48 at 65,536.
+
+Sources: research data/ak-champion-maxperf-35b-2026-09-08/{README.md,sweep.json,
+sweep-hi.json,sweep-np1-n6.json}; data/ak-champion-maxperf-2026-09-08/README.md;
+data/champion-maxperf-postbios-20260921/README.md; and the qualification/study
+paths below. Predecessor sweep checksum manifest passed in the read-only audit.
+
+Every card now opens the same Performance matrix section. Fixed-context sweeps
+have only their measured context column; CPU qualification shows active
+concurrency separately from configured slots. Native-MTP cells display their
+actual context allocation alongside the generation-limit column label. Speech
+uses CPU threads × audio workload at np=1; LLM context has no meaning there.
+
 ## Sources reviewed
 
 Paths below are relative to epyc-inference-research.

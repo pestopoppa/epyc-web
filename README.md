@@ -1,6 +1,7 @@
 # AMD AI Lab
 
-A compact dark model catalog with six model/hardware workspaces. Static HTML,
+A compact dark model catalog leading with the best measured accelerated recipes
+and six model/hardware workspaces. Static HTML,
 CSS and JavaScript; no build step or external font dependency.
 
 ## Review
@@ -12,7 +13,7 @@ The hub serves a committed snapshot in epyc-root's
 
 ## What the detail views contain
 
-- Qwen3.8-27B: live-serving concurrency, native-MTP KV study, separate DFlash2
+- Qwen3.8-27B: DFlash2 performance matrix first, long-context concurrency, native-MTP KV study, separate DFlash2
   qualification curve, launch example and evidence.
 - Qwen3.6-35B-A3B on MI210: split/unified heatmaps with per-request speed,
   wall aggregate, draft acceptance, whole-device VRAM and context allocation.
@@ -26,6 +27,12 @@ allocated as (L + 1024) × np. Missing 27B np8 cells are guard skips or load OOM
 never zero throughput. Matrix samples are exploratory, n=1 per cell.
 GPU qualification curves sum server decode rates; live-wave and KV-matrix
 aggregates use completed tokens divided by elapsed wall time.
+
+Every workspace opens on a Performance matrix. Fixed-context GPU sweeps use
+np × total context; CPU qualification has one active-request/context point.
+The native-MTP grid shows generation limits with the context allocation explained.
+Speech uses thread count × audio workload at np=1, since no LLM context axis exists.
+Unmeasured dimensions are stated, not populated with estimated results.
 
 ## Validation
 

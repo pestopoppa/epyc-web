@@ -49,6 +49,9 @@ const root = path.resolve(__dirname, "..");
       fullPage: true,
     });
     await page.locator("[data-model=qwen38]").click();
+    assert.match(await page.locator(".panel").innerText(), /80.87/);
+    assert.match(await page.locator(".panel").innerText(), /184.48/);
+    await page.locator("[data-tab=live]").click();
     assert.match(await page.locator(".panel").innerText(), /95.3/);
     await page.locator("[data-tab=matrix]").click();
     assert.equal(await page.locator(".heatmap .missing").count(), 3);
@@ -68,7 +71,7 @@ const root = path.resolve(__dirname, "..");
     await page.keyboard.press("Escape");
     await page.locator("[data-model=qwen36]").click();
     await page.locator("[data-control=metric][data-value=aggregate]").click();
-    assert.match(await page.locator(".heatmap").innerText(), /227.0/);
+    assert.match(await page.locator(".heatmap").innerText(), /229.6/);
     await page.screenshot({ path: "/tmp/epyc-web-matrix.png", fullPage: true });
     await page.locator("[data-tab=recipe]").click();
     assert.match(await page.locator("pre").innerText(), /--spec-draft-n-max 4/);
@@ -91,6 +94,11 @@ const root = path.resolve(__dirname, "..");
       "tts",
     ]) {
       await page.locator('[data-model="' + id + '"]').click();
+      assert.equal(
+        await page.locator('[data-tab="performance"].active').count(),
+        1,
+      );
+      assert.equal(await page.locator(".panel .heatmap").count(), 1);
       for (const tab of await page
         .locator("[data-tab]")
         .evaluateAll((els) => els.map((e) => e.dataset.tab))) {
