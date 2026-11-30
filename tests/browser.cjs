@@ -45,9 +45,11 @@ const root = path.resolve(__dirname, "..");
     await page.goto("http://127.0.0.1:" + server.address().port);
     await page.waitForSelector("[data-card-model]");
 
-    // Hardware envelope & dual tracks present
+    // Hardware envelope, effective bandwidth tiers & dual tracks present
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,600 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /485\.9–539\.3 GB\/s/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,037–1,104 GB\/s/);
+    assert.match(await page.locator("#method").innerText(), /Three kinds of GB\/s/);
 
     // 13 unified cards: 5 GPU + 6 CPU + 2 Hybrid In-Flight
     assert.equal(await page.locator(".card").count(), 13);
@@ -84,8 +86,10 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator(".heatmap").innerText(), /104\.8|99\.2/);
     await page.keyboard.press("Escape");
 
-    // Unified Qwen3.8-27B card opens its full np=1..8 x d4k..75k matrix
+    // Unified Qwen3.8-27B card opens its full np=1..8 x d4k..75k matrix + bandwidth strip
     await page.locator('[data-card-model="gpu-qwen38-27b"] h3').click();
+    assert.match(await page.locator(".bw-strip").innerText(), /852 GB\/s/);
+    assert.match(await page.locator(".bw-strip").innerText(), /3\.9–4\.1 TB\/s/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /118\.4/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /83\.8/);
     await page.keyboard.press("Escape");
