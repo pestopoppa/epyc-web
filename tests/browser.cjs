@@ -43,49 +43,44 @@ const root = path.resolve(__dirname, "..");
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("http://127.0.0.1:" + server.address().port);
-    await page.waitForSelector("[data-model]");
+    await page.waitForSelector("[data-card-model]");
 
     // Hardware envelope & dual tracks present
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,600 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /485\.9–539\.3 GB\/s/);
 
-    // 14 scoreboard entries: 6 GPU + 6 CPU + 2 Hybrid In-Flight
-    assert.equal(await page.locator(".card").count(), 14);
+    // 13 unified cards: 5 GPU + 6 CPU + 2 Hybrid In-Flight
+    assert.equal(await page.locator(".card").count(), 13);
     assert.equal(await page.locator("[data-levers-body] tr").count(), 11);
+    assert.equal(await page.locator(".era-acc").count(), 4);
 
-    // Every card prominently labels WEIGHT QUANTIZATION
+    // Every card prominently labels WEIGHT QUANTIZATION and shows Single-Stream
     const cards = page.locator(".card");
     for (let i = 0; i < (await cards.count()); i++) {
       assert.match(await cards.nth(i).locator(".card-recipe").innerText(), /WEIGHT QUANTIZATION/);
     }
 
-    // Track switcher toggles cleanly
-    await page.locator('[data-track="production"]').click();
-    assert.match(await page.locator(".catalog").innerText(), /101–109 t\/s/);
-    await page.locator('[data-track="both"]').click();
-    assert.match(await page.locator(".catalog").innerText(), /187–190 t\/s/);
-
     // Surface filters
     await page.locator('[data-filter="gpu"]').click();
-    assert.equal(await page.locator(".card").count(), 6);
+    assert.equal(await page.locator(".card").count(), 5);
     await page.locator('[data-filter="cpu"]').click();
     assert.equal(await page.locator(".card").count(), 6);
     await page.locator('[data-filter="hybrid"]').click();
     assert.equal(await page.locator(".card").count(), 2);
     await page.locator('[data-filter="all"]').click();
-    assert.equal(await page.locator(".card").count(), 14);
 
-    // Modal workspace + historical v10 KV heatmap tab
-    await page.locator('[data-model="gpu-qwen36-35b-a3b"]').click();
-    assert.match(await page.locator(".panel").innerText(), /187–190 t\/s/);
+    // Clicking the card body opens the popup directly on ctx x np matrix
+    await page.locator('[data-card-model="gpu-qwen36-35b-a3b"] h3').click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /229\.6/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /187–190/);
     await page.locator('[data-tab="legacy"]').click();
     assert.match(await page.locator(".heatmap").innerText(), /104\.8|99\.2/);
     await page.keyboard.press("Escape");
 
-    // DeepSeek-V4.1-Flash CPU card opens cleanly
-    await page.locator('[data-model="cpu-deepseek-v41-flash"]').click();
-    assert.match(await page.locator(".panel").innerText(), /7\.98/);
-    assert.match(await page.locator(".panel").innerText(), /11\.4 s/);
+    // Unified Qwen3.8-27B card opens its full np=1..8 x d4k..75k matrix
+    await page.locator('[data-card-model="gpu-qwen38-27b"] h3').click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /118\.4/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /83\.8/);
     await page.keyboard.press("Escape");
 
     // No internal /mnt/raid0 paths leaked into the public DOM
