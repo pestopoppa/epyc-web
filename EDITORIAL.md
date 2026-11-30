@@ -1,107 +1,49 @@
-# September 25 redesign: evidence and editorial decisions
+# AMD AI Lab editorial & evidence policy (updated 2026-11-30)
 
-The page groups measurements by model/hardware, rather than presenting every
-experiment as an independent model. Opening a card adds charts, full tables,
-configuration and provenance.
+## Dual-track presentation: Production v10 + Unified C25/C26 Champion Candidate
 
-## Performance-first presentation
+As of 2026-11-30, AMD AI Lab serves as the project's outward-facing status and
+hardware achievement page. It tracks **both**:
 
-The operator's commercial goal is implementation consulting. Lead with the best
-measured configuration, including its drafter or native MTP. Qwen3.8 opens on the
-80.87 tok/s DFlash2 qualification curve (up to 184.48 summed decode tok/s at np8).
-Long-context MTP remains an explicitly dated alternative, not the headline.
-Qwen3.6 GPU leads with the best observed per-request cell, 104.8 tok/s, split KV,
-L8192, n=1; its separate 229.6 aggregate result is np8/L2048. TTS leads with the
-24-thread 75 ms median, range 74–76 ms. Do not cherry-pick individual repetitions
-instead of reporting their median, or combine maxima from different cells into
-a fictional configuration. Claims are best measured in the represented study,
-not universal hardware limits or a guarantee for a customer's workload.
+1. **Frozen Production `v10`** (`production-consolidated-v10`, commit `ffc1bac82`,
+   binary `10303`, frozen `2026-09-22`) plus `production-speech-v1`
+   (`whisper.cpp` `b30737922`, `qwentts.cpp` `2c1b5182e`).
+2. **Unified `C25/C26` Champion Candidate** (`e2248eb21` → `3e74a8ef1`,
+   commits `#1`–`#37a`), verified across MI210 GPU and EPYC 9655 CPU surfaces.
 
-### Expanded maximum-performance audit
+Every model card and workspace explicitly separates the two tracks and never
+relabels an experimental candidate measurement as frozen production (or vice
+versa). Visitors can toggle between **Both tracks**, **C25/C26 Candidate**, and
+**Frozen v10** directly in the toolbar.
 
-Reviewed September 8 27B/35B champion sweeps, September 21 post-BIOS sweeps
-and qualification, freeze identity and lineage, September 24 native-MTP grids,
-July GPU probes, CPU qualification and speech sweeps. The 35B predecessor reached
-112.676 tok/s (np1, n=6) and 310.958 summed decode tok/s (np16, n=3) at total
-context 16,384. These are real September 8 results on ef81196d5, pre-BIOS, two
-commits behind frozen ffc1bac82. One intervening commit changes GPU MoE routing;
-the old results cannot be relabeled as final-v10 measurements.
+## Hardware memory-bandwidth era boundary (`E22`, post-2026-11-29)
 
-The September 21 35B qualification is CPU-only. No later max-performance 35B GPU
-sweep on the final frozen build was located. September 24 is the strongest
-located exact-v10 matrix, not a hardware ceiling. Earlier 27B 185.07 summed
-tok/s likewise belongs to ef81196d5 at context 16,384, whereas the final
-qualification reaches 184.48 at 65,536.
+On `2026-11-29`, the host memory subsystem was corrected to full DDR5-5600 MT/s
+with DF channel interleaving ON (`117.8–124.8 GB/s` per 24T quarter, `248.8 GB/s`
+per 48T half, `485.9–539.3 GB/s` 96T full socket — `~3.2–3.5×` vs pre-2026-11-29).
 
-Sources: research data/ak-champion-maxperf-35b-2026-09-08/{README.md,sweep.json,
-sweep-hi.json,sweep-np1-n6.json}; data/ak-champion-maxperf-2026-09-08/README.md;
-data/champion-maxperf-postbios-20260921/README.md; and the qualification/study
-paths below. Predecessor sweep checksum manifest passed in the read-only audit.
+- All CPU serving numbers headlined on the page are post-2026-11-29 `E22`
+  measurements verified behind fail-closed memory-bandwidth preflight.
+- Pre-`E22` measurements (such as `ERNIE-Image-Turbo` `~40.5 s/img`) carry an
+  explicit `PRE-E22` badge and are never compared cross-era as `E22` figures.
+- In-flight hybrid milestones (`DeepSeek-V4.1-Flash` 460B hybrid and
+  `Qwen3.8-Flash-Next` 125B hybrid) are grouped separately with explicit
+  `HYBRID · IN-FLIGHT` badges and never presented as completed benchmarks.
 
-Every card now opens the same Performance matrix section. Fixed-context sweeps
-have only their measured context column; CPU qualification shows active
-concurrency separately from configured slots. Native-MTP cells display their
-actual context allocation alongside the generation-limit column label. Speech
-uses CPU threads × audio workload at np=1; LLM context has no meaning there.
+## Prompt sensitivity and paired comparisons
 
-Each card names its weight quantization separately from the acceleration or
-workload recipe, and repeats it in the opened workspace. The measured weights
-are Q8_0 for both Qwen3.8 and Qwen3.6 (GPU and CPU), Q4_K_M for Qwen3-VL,
-F16 for Whisper, and Q8_0 for both the TTS talker and codec/tokenizer.
+Speculative decoding speed depends on prompt acceptance rate (e.g., `Qwen3.8-27B`
++ `DFlash2` achieves `123–144 tok/s` on standard code/prose prompts vs `67–70 tok/s`
+on denser summary prompts; `Qwen3.8-Flash-Next` achieves `41.5–50.0 tok/s` on
+`~90%`-acceptance prompts vs `21.7–42.3 tok/s` on harder coding prompts). All
+`v10` vs `C25/C26` comparisons on this page are paired on identical prompts.
 
-Flash-Next is the seventh card. It is an active production CPU critic (port 8074)
-using the three-shard UD-IQ4_XS file and a shared Q8_0 MTP head. The frozen-v10
-quality runs are 151/200 MMLU-Pro at cap 8192 and 127/195 GPQA at cap 16384;
-both had zero truncated responses. These caps limit generated output, not model
-context. The September 24 CPU np × context sweep was explicitly skipped, so the
-card marks that throughput matrix unmeasured. The September 21 52.661 tok/s
-post-BIOS result belongs to ef81196d5 and a different IQ4_XS-uniform target
-file; it is linked for provenance but cannot headline the frozen production card.
+## Public vs internal boundary
 
-## Sources reviewed
-
-Paths below are relative to epyc-inference-research.
-
-- `artifacts/np_context_kvu_study_20260924/README.md`: v10 native-MTP study,
-  generation-limit/context semantics, sampling, output divergence and missing cells.
-- Its `q38_27b_q8_h/summary.tsv` and `q36_35b_a3b_q8_h/summary.tsv`:
-  split/unified throughput, acceptance, device memory and context. The catalog's
-  study rows are copied directly from these TSV records.
-- Its `m4_np4_concurrent_live.json`: two waves of fixed 1024-token requests
-  for live 27B native-MTP concurrency. No averaging away the two observations.
-- Its `m3_depth_production.md`: 40.8 tok/s refers to all solo requests;
-  solo requests with at least 100 generated tokens measured 39.6 tok/s.
-- `data/kernel-v9-candidate/promotion-plan-20260921/README.md`, and
-  `champion-ffc1bac82-cpu/{commands.sh,summary.json}`: accepted v10
-  qualification. CPU 35B median 64.381719, range 62.603687–65.303091,
-  five launches, one request each, actual prompt 965 tokens, output 128 tokens.
-- `data/champion-maxperf-postbios-20260921/{sweep-27b-moefix,vl30b-d0d70c5fe-moefix}.json`:
-  three launches per point; GPU qualification uses summed request decode rates.
-  Historical build-directory naming differs from the final frozen identity;
-  these are accepted qualification measurements, not assertions that every
-  sweep executed the final shipping server executable.
-- `artifacts/speech_cpu_realtime_20260924/{README.md,raw/summary_tables.md,speech_cpu_bench.py}`:
-  speech thread sweeps, ranges, first-packet versus playback delay, and
-  contention limits. Solo TTS headline affinity is 0–15; concurrent placement
-  is different. The CPU binaries were the existing frozen artifacts;
-  equivalence to a fresh build from the frozen source is inferred, not tested.
-
-## Corpus review boundaries
-
-Gemma, Qwen3.5-122B and Qwen3-Next-80B have retired production roles and are
-omitted from model cards. Their old qualification results are not a current
-lineup recommendation. No v9-to-champion comparisons appear in the UI.
-
-July v7/v8 HTML artifacts supplied interaction/design references, not current
-performance numbers. Historical MMMU/OCR quality, GPU speech and experimental
-image/OCR work were reviewed; they require separate era/recipe presentation
-before joining this frozen-production-focused catalog. They are not rejected
-as future site topics. In particular, VL text decode is not image throughput,
-and CPU STT/TTS component speed does not prove an integrated voice assistant.
-
-## Review notes
-
-Native dialog provides keyboard focus trapping and Escape dismissal. Controls
-have explicit pressed states. Tables retain numeric labels instead of relying
-on heatmap color. Metrics have distinct units and definitions. The site needs
-no runtime dependency or third-party font request.
+This public site is generated from `epyc-root`'s canonical
+`data/serving_scoreboard.json` via `scripts/dashboard/export_amd_ai_lab.py`.
+The exporter strips local filesystem artifact paths, private ports, and internal
+handoff IDs, while preserving every public metric, kernel commit SHA, verification
+gate summary, and historical September `v10` KV-matrix record inside
+`data/catalog.json`. Full internal minutiae live on the internal `/benchmarks`
+dashboard (`/api/serving_scoreboard`).
