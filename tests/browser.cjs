@@ -62,8 +62,12 @@ const root = path.resolve(__dirname, "..");
 
     // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid In-Flight
     assert.equal(await page.locator(".card").count(), 14);
-    assert.equal(await page.locator("[data-levers-body] tr").count(), 15);
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 18);
     assert.match(await page.locator("[data-levers-body]").innerText(), /66962c18f/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /339922d77/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /497\.38/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /\+29\.09%/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /334\.77/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /8cf8f289b/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /ff20a60cb/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /cc512e8cd/);
@@ -72,11 +76,11 @@ const root = path.resolve(__dirname, "..");
 
     // Progressive single-panel kernel history expansion back to v1
     await page.locator("[data-history-more]").click();
-    assert.ok((await page.locator("[data-levers-body] tr").count()) > 15);
+    assert.ok((await page.locator("[data-levers-body] tr").count()) > 18);
     await page.locator("[data-history-all]").click();
     assert.match(await page.locator("[data-levers-body]").innerText(), /v1 → v2/);
     await page.locator("[data-history-reset]").click();
-    assert.equal(await page.locator("[data-levers-body] tr").count(), 15);
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 18);
 
     // Every card prominently labels WEIGHT QUANTIZATION and shows Single-Stream
     const cards = page.locator(".card");
@@ -101,6 +105,10 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /306\.75/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /279\.25/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /312\.31/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /334\.77/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /151\.59/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /121\.31/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /273\.58/);
     await page.locator('[data-tab="legacy"]').click();
     assert.match(await page.locator(".heatmap").innerText(), /104\.8|99\.2/);
     await page.keyboard.press("Escape");
@@ -190,6 +198,9 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /57\.25/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /51\.99/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /52\.60/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /62\.91/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /54\.94/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /50\.44/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /52\.48/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /45\.14/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /45\.45/);
