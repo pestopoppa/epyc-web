@@ -240,7 +240,9 @@ function surfaceChip(row) {
       ? '<span class="chip chip-pre">EPYC CPU · PRE-E22</span>'
       : '<span class="chip chip-cpu">EPYC 9655 CPU</span>';
   }
-  return '<span class="chip chip-hybrid">HYBRID · IN-FLIGHT</span>';
+  return row.status === "verified"
+    ? '<span class="chip">HYBRID · MI210+CPU</span>'
+    : '<span class="chip chip-hybrid">HYBRID · IN-FLIGHT</span>';
 }
 
 function renderLaneBox(title, v10Val, candVal) {
@@ -399,8 +401,8 @@ function renderCatalog() {
     },
     {
       key: "hybrid",
-      title: "Hybrid MI210 + EPYC 9655 (In-Flight — Next Major Jump)",
-      subtitle: "Active engineering milestones — not yet finalized benchmarks",
+      title: "Hybrid MI210 + EPYC 9655 (Live Verified & In-Flight)",
+      subtitle: "Verified #36 llama-moe-cache 80.54 t/s 125B hybrid & active 460B milestones",
       cls: "catalog-group epyc",
     },
   ];

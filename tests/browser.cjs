@@ -92,15 +92,31 @@ const root = path.resolve(__dirname, "..");
     await page.locator('[data-card-model="gpu-qwen38-27b"] h3').click();
     assert.match(await page.locator(".bw-strip").innerText(), /852 GB\/s/);
     assert.match(await page.locator(".bw-strip").innerText(), /3\.9–4\.1 TB\/s/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /156\.18/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /189\.51/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /182\.58/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /118\.4/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /83\.8/);
     await page.keyboard.press("Escape");
 
     // Inkling-2-Mini card opens its ctx x np matrix
     await page.locator('[data-card-model="gpu-inkling2-mini"] h3').click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /94\.67/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /102\.46/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /133\.26/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /158\.01/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /76\.53/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /181\.66/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /91\.56/);
+    await page.keyboard.press("Escape");
+
+    // Live verified Hybrid Qwen3.8-Flash-Next card (no longer queued/in-flight)
+    const hybridQ38 = page.locator('[data-card-model="hybrid-qwen38-flash-next"]');
+    assert.equal(await hybridQ38.evaluate((el) => el.classList.contains("is-inflight")), false);
+    await hybridQ38.locator("h3").click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /76\.68/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /80\.54/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /10\.30/);
     await page.keyboard.press("Escape");
 
     // No internal /mnt/raid0 paths leaked into the public DOM
