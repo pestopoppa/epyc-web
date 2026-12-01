@@ -222,7 +222,7 @@ function primaryHeadline(row) {
   }
   const champShort =
     (catalog && catalog.tracks && catalog.tracks.champion && catalog.tracks.champion.short_label) ||
-    "C27-r4 Candidate";
+    "C27-r5 Candidate";
   return {
     value: row.candidate_display || row.v10_display || "—",
     label:
@@ -273,7 +273,7 @@ function renderLaneBox(title, v10Val, candVal) {
         "<div><small>Frozen v10</small><b>" +
         esc(v10Val || "—") +
         "</b></div>" +
-        '<div><small>C27-r4</small><b class="cand">' +
+        '<div><small>C27-r5</small><b class="cand">' +
         esc(candVal || "—") +
         "</b></div>" +
       "</div>" +
@@ -402,7 +402,7 @@ function renderCatalog() {
     {
       key: "hybrid",
       title: "Hybrid MI210 + EPYC 9655 (Live Verified & In-Flight)",
-      subtitle: "Verified #36 llama-moe-cache 83.88 d1k / 51.68 d32k (~52K) / 109.34 np4 125B hybrid & active 460B milestones",
+      subtitle: "Verified #36 llama-moe-cache 83.88 d1k / 51.68 d32k (~52K) / 109.34 np4 + C27-r5 d45k 38.76 125B hybrid & active 460B milestones",
       cls: "catalog-group epyc",
     },
   ];
@@ -500,7 +500,7 @@ function renderLevers() {
     const nextEra = hasMore ? leverEras[historyStage] : null;
     const nextLabel =
       historyStage === 0
-        ? "Expand Wave C27-r4, C27-r3, C26 & C25 detail → older generations"
+        ? "Expand Wave C27-r5, C27-r4, C27-r3, C26 & C25 detail → older generations"
         : nextEra
           ? "Show older improvements (+" +
             (nextEra.items ? nextEra.items.length : 0) +
@@ -513,8 +513,8 @@ function renderLevers() {
       '<span class="muted">' +
       esc(
         hasMore
-          ? "Step back progressively from C27-r4 → C27-r3 → C26 → C25 → C24..C1 → v10 → v9..v1"
-          : "Full kernel improvement timeline displayed (C27-r4 back to initial EPYC v1 fork)",
+          ? "Step back progressively from C27-r5 → C27-r4 → C27-r3 → C26 → C25 → C24..C1 → v10 → v9..v1"
+          : "Full kernel improvement timeline displayed (C27-r5 back to initial EPYC v1 fork)",
       ) +
       "</span>" +
       '<div class="levers-footer-actions">' +
@@ -637,7 +637,7 @@ function renderCtxNpMatrix(row) {
         '">Both (v10 + Cand)</button>' +
         '<button data-mtrack="champion" class="' +
         (matrixTrack === "champion" ? "active" : "") +
-        '">C27-r4 only</button>' +
+        '">C27-r5 only</button>' +
         '<button data-mtrack="production" class="' +
         (matrixTrack === "production" ? "active" : "") +
         '">Frozen v10 only</button>' +
@@ -746,7 +746,7 @@ function renderCompareBars(row) {
       '%"></div></div><strong>' +
       esc(row.v10_display) +
       "</strong></div>" +
-      '<div class="bar-row"><span>C27-r4 Candidate</span><div class="bar-track"><div class="bar cand" style="width:' +
+      '<div class="bar-row"><span>C27-r5 Candidate</span><div class="bar-track"><div class="bar cand" style="width:' +
       ((b / top) * 100).toFixed(1) +
       '%"></div></div><strong style="color:var(--mint)">' +
       esc(row.candidate_display) +
@@ -818,7 +818,7 @@ function renderDetail() {
       renderCompareBars(selected) +
       "<h3>Key configurations summary</h3>" +
       '<div class="table-scroll"><table class="data-table performance-grid">' +
-        "<thead><tr><th>Configuration / Context Cell</th><th>Frozen Production v10</th><th>Unified C27-r4 Candidate</th></tr></thead>" +
+        "<thead><tr><th>Configuration / Context Cell</th><th>Frozen Production v10</th><th>Unified C27-r5 Candidate</th></tr></thead>" +
         "<tbody>" +
         depthRows +
         "</tbody></table></div>" +
