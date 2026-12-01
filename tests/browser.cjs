@@ -48,20 +48,21 @@ const root = path.resolve(__dirname, "..");
     // Hardware envelope, effective bandwidth tiers & dual tracks present
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,600 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /485\.9–539\.3 GB\/s/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,330\.2 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,037–1,104 GB\/s/);
     assert.match(await page.locator("#method").innerText(), /Three kinds of GB\/s/);
 
-    // 13 unified cards: 5 GPU + 6 CPU + 2 Hybrid In-Flight
-    assert.equal(await page.locator(".card").count(), 13);
-    assert.equal(await page.locator("[data-levers-body] tr").count(), 11);
+    // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid In-Flight
+    assert.equal(await page.locator(".card").count(), 14);
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 15);
 
     // Progressive single-panel kernel history expansion back to v1
     await page.locator("[data-history-more]").click();
-    assert.ok((await page.locator("[data-levers-body] tr").count()) > 11);
+    assert.ok((await page.locator("[data-levers-body] tr").count()) > 15);
     await page.locator("[data-history-all]").click();
     assert.match(await page.locator("[data-levers-body]").innerText(), /v1 → v2/);
     await page.locator("[data-history-reset]").click();
-    assert.equal(await page.locator("[data-levers-body] tr").count(), 11);
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 15);
 
     // Every card prominently labels WEIGHT QUANTIZATION and shows Single-Stream
     const cards = page.locator(".card");
@@ -71,7 +72,7 @@ const root = path.resolve(__dirname, "..");
 
     // Surface filters
     await page.locator('[data-filter="gpu"]').click();
-    assert.equal(await page.locator(".card").count(), 5);
+    assert.equal(await page.locator(".card").count(), 6);
     await page.locator('[data-filter="cpu"]').click();
     assert.equal(await page.locator(".card").count(), 6);
     await page.locator('[data-filter="hybrid"]').click();
@@ -92,6 +93,13 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator(".bw-strip").innerText(), /3\.9–4\.1 TB\/s/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /118\.4/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /83\.8/);
+    await page.keyboard.press("Escape");
+
+    // Inkling-2-Mini card opens its ctx x np matrix
+    await page.locator('[data-card-model="gpu-inkling2-mini"] h3').click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /76\.53/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /181\.66/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /91\.56/);
     await page.keyboard.press("Escape");
 
     // No internal /mnt/raid0 paths leaked into the public DOM
