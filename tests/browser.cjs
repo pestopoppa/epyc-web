@@ -95,12 +95,21 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /156\.18/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /189\.51/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /182\.58/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /197\.55/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /197\.89/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /118\.4/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /83\.8/);
     await page.keyboard.press("Escape");
 
     // Inkling-2-Mini card opens its ctx x np matrix
     await page.locator('[data-card-model="gpu-inkling2-mini"] h3').click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /108\.73/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /110\.94/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /177\.05/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /195\.76/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /315\.61/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /493\.08/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /564\.64/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /94\.67/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /102\.46/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /133\.26/);
@@ -114,13 +123,20 @@ const root = path.resolve(__dirname, "..");
     const hybridQ38 = page.locator('[data-card-model="hybrid-qwen38-flash-next"]');
     assert.equal(await hybridQ38.evaluate((el) => el.classList.contains("is-inflight")), false);
     await hybridQ38.locator("h3").click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /83\.88/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /64\.20/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /58\.50/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /51\.68/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /109\.34/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /81\.48/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /76\.68/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /80\.54/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /10\.30/);
     await page.keyboard.press("Escape");
 
-    // No internal /mnt/raid0 paths leaked into the public DOM
+    // No internal /mnt/raid0 or /workspace paths leaked into the public DOM
     assert.doesNotMatch(await page.locator("body").innerText(), /\/mnt\/raid0/);
+    assert.doesNotMatch(await page.locator("body").innerText(), /\/workspace/);
 
     assert.deepEqual(errors, []);
   } finally {
