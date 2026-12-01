@@ -53,6 +53,9 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /312\.50 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,370\.3 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /6\.60%/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /32\.97/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /48\.29/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /Q4_K GET_ROWS/);
     assert.ok((await page.locator(".bw-cuda-marker").count()) >= 8);
     assert.match(await page.locator("#method").innerText(), /Three kinds of GB\/s/);
     assert.match(await page.locator("[data-track-pills]").innerText(), /C27-r5 \(857d70ad1\)/);
@@ -60,6 +63,10 @@ const root = path.resolve(__dirname, "..");
     // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid In-Flight
     assert.equal(await page.locator(".card").count(), 14);
     assert.equal(await page.locator("[data-levers-body] tr").count(), 15);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /ff20a60cb/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /cc512e8cd/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /KVQ-KMEAN-SIM-1/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /Q8-SERVED-IDLE-1/);
 
     // Progressive single-panel kernel history expansion back to v1
     await page.locator("[data-history-more]").click();
@@ -107,12 +114,17 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /33\.52\/307\.55/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /118\.4/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /83\.8/);
+    assert.match(await page.locator(".panel").innerText(), /-41\.24% KL/);
+    assert.match(await page.locator(".panel").innerText(), /Q4_K GET_ROWS/);
+    assert.match(await page.locator(".panel").innerText(), /6\.8052/);
     await page.keyboard.press("Escape");
 
     // Inkling-2-Mini card opens its ctx x np matrix
     await page.locator('[data-card-model="gpu-inkling2-mini"] h3').click();
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /88\.75 med \/ 90\.64 peak/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /113\.12 agg \/ 132\.32 sum/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /95\.89 agg \/ 153\.90 sum-slot/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /-6\.58% rocprof GPU ms/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /217\.79\/239\.23/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /252\.57\/269\.38/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /316\.74\/335\.45/);
@@ -137,12 +149,20 @@ const root = path.resolve(__dirname, "..");
     await page.locator('[data-card-model="cpu-qwen36-35b-a3b"] h3').click();
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /51\.30 med \/ 59\.93 peak/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /48\.69 med \/ 51\.27 peak/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /32\.97 peak \/ 32\.71 med/);
     await page.keyboard.press("Escape");
 
     await page.locator('[data-card-model="cpu-qwen38-flash-next"] h3').click();
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /35\.39\/40\.27/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /29\.42 med \/ 31\.13 peak/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /312\.50 GB\/s/);
+    assert.match(await page.locator(".panel").innerText(), /\+12\.32%/);
+    assert.match(await page.locator(".panel").innerText(), /22\.94 peak/);
+    await page.keyboard.press("Escape");
+
+    await page.locator('[data-card-model="cpu-qwen3-vl-30b"] h3').click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /48\.29 peak \/ 47\.89 med/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /\+8\.07%/);
     await page.keyboard.press("Escape");
 
     // Live verified Hybrid Qwen3.8-Flash-Next card (no longer queued/in-flight)
