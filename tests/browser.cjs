@@ -63,6 +63,8 @@ const root = path.resolve(__dirname, "..");
     // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid In-Flight
     assert.equal(await page.locator(".card").count(), 14);
     assert.equal(await page.locator("[data-levers-body] tr").count(), 15);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /66962c18f/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /8cf8f289b/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /ff20a60cb/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /cc512e8cd/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /KVQ-KMEAN-SIM-1/);
@@ -95,13 +97,17 @@ const root = path.resolve(__dirname, "..");
     await page.locator('[data-card-model="gpu-qwen36-35b-a3b"] h3').click();
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /229\.6/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /187–190/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /295\.52/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /306\.75/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /279\.25/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /312\.31/);
     await page.locator('[data-tab="legacy"]').click();
     assert.match(await page.locator(".heatmap").innerText(), /104\.8|99\.2/);
     await page.keyboard.press("Escape");
 
     // Unified Qwen3.8-27B card opens its full np=1..8 x d4k..75k matrix + bandwidth strip
     await page.locator('[data-card-model="gpu-qwen38-27b"] h3').click();
-    assert.match(await page.locator(".bw-strip").innerText(), /852 GB\/s/);
+    assert.match(await page.locator(".bw-strip").innerText(), /864 GB\/s/);
     assert.match(await page.locator(".bw-strip").innerText(), /3\.9–4\.1 TB\/s/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /156\.18/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /189\.51/);
@@ -114,9 +120,15 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /33\.52\/307\.55/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /118\.4/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /83\.8/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /90\.98/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /85\.67/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /126\.26/);
     assert.match(await page.locator(".panel").innerText(), /-41\.24% KL/);
     assert.match(await page.locator(".panel").innerText(), /Q4_K GET_ROWS/);
     assert.match(await page.locator(".panel").innerText(), /6\.8052/);
+    assert.match(await page.locator(".panel").innerText(), /\+21\.55%/);
+    assert.match(await page.locator(".panel").innerText(), /\+26\.88%/);
+    assert.match(await page.locator(".panel").innerText(), /99\.98/);
     await page.keyboard.press("Escape");
 
     // Inkling-2-Mini card opens its ctx x np matrix
@@ -150,17 +162,22 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /51\.30 med \/ 59\.93 peak/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /48\.69 med \/ 51\.27 peak/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /32\.97 peak \/ 32\.71 med/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /23\.93/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /21\.20/);
     await page.keyboard.press("Escape");
 
     await page.locator('[data-card-model="cpu-qwen38-flash-next"] h3').click();
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /35\.39\/40\.27/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /29\.42 med \/ 31\.13 peak/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /20\.71/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /13\.70/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /312\.50 GB\/s/);
     assert.match(await page.locator(".panel").innerText(), /\+12\.32%/);
     assert.match(await page.locator(".panel").innerText(), /22\.94 peak/);
     await page.keyboard.press("Escape");
 
     await page.locator('[data-card-model="cpu-qwen3-vl-30b"] h3').click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /50\.56/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /48\.29 peak \/ 47\.89 med/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /\+8\.07%/);
     await page.keyboard.press("Escape");
@@ -169,6 +186,10 @@ const root = path.resolve(__dirname, "..");
     const hybridQ38 = page.locator('[data-card-model="hybrid-qwen38-flash-next"]');
     assert.equal(await hybridQ38.evaluate((el) => el.classList.contains("is-inflight")), false);
     await hybridQ38.locator("h3").click();
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /61\.05/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /57\.25/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /51\.99/);
+    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /52\.60/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /52\.48/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /45\.14/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /45\.45/);

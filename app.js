@@ -402,7 +402,7 @@ function renderCatalog() {
     {
       key: "hybrid",
       title: "Hybrid MI210 + EPYC 9655 (Live Verified & In-Flight)",
-      subtitle: "Verified #36 llama-moe-cache 83.88 d1k / 51.68 d32k (~52K) / 109.34 np4 + C27-r5 d45k 38.76 125B hybrid & active 460B milestones",
+      subtitle: "Verified #36 llama-moe-cache 83.88 d1k / 51.68 d32k (~52K) / 109.34 np4 + Wave 7 d45k 52.60 (+35.7% vs C27-r5 38.76) & active 460B milestones",
       cls: "catalog-group epyc",
     },
   ];
@@ -500,7 +500,7 @@ function renderLevers() {
     const nextEra = hasMore ? leverEras[historyStage] : null;
     const nextLabel =
       historyStage === 0
-        ? "Expand Stage-4 Wave 5/6, C27-r5, C27-r4, C27-r3, C26 & C25 detail → older generations"
+        ? "Expand Stage-4 Wave 5–8, C27-r5, C27-r4, C27-r3, C26 & C25 detail → older generations"
         : nextEra
           ? "Show older improvements (+" +
             (nextEra.items ? nextEra.items.length : 0) +
@@ -513,8 +513,8 @@ function renderLevers() {
       '<span class="muted">' +
       esc(
         hasMore
-          ? "Step back progressively from Wave 5/6 → C27-r5 → C27-r4 → C27-r3 → C26 → C25 → C24..C1 → v10 → v9..v1"
-          : "Full kernel improvement timeline displayed (Stage-4 Wave 5/6 back to initial EPYC v1 fork)",
+          ? "Step back progressively from Wave 7/8 → Wave 5/6 → C27-r5 → C27-r4 → C27-r3 → C26 → C25 → C24..C1 → v10 → v9..v1"
+          : "Full kernel improvement timeline displayed (Stage-4 Wave 5–8 back to initial EPYC v1 fork)",
       ) +
       "</span>" +
       '<div class="levers-footer-actions">' +
