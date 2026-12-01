@@ -45,11 +45,12 @@ const root = path.resolve(__dirname, "..");
     await page.goto("http://127.0.0.1:" + server.address().port);
     await page.waitForSelector("[data-card-model]");
 
-    // Hardware envelope, effective bandwidth tiers & dual tracks present
+    // Hardware envelope, effective bandwidth tiers, CUDA red markers & dual tracks present
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,600 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /485\.9–539\.3 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,330\.2 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,037–1,104 GB\/s/);
+    assert.ok((await page.locator(".bw-cuda-marker").count()) >= 8);
     assert.match(await page.locator("#method").innerText(), /Three kinds of GB\/s/);
 
     // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid In-Flight

@@ -1,7 +1,7 @@
 {
   "schema": "amd-ai-lab.catalog.v2",
   "as_of": "2026-12-01",
-  "generated_at": "2026-12-01T13:15:00+00:00",
+  "generated_at": "2026-12-01T14:00:00+00:00",
   "kernel_policy": "Tracks both the frozen production kernel (v10, ffc1bac82) and the verified unified C27-r3 champion candidate (e2248eb21..dc7f6eb49, plus staged C27-r4 MI210 bandwidth commits efc36f1b9, 8562925c4, 7615e2f7a) in the post-2026-11-29 DDR5-5600 E22 era. In-flight hybrid milestones and pre-E22 baselines are labeled explicitly and never mixed with verified measurements.",
   "era": {
     "id": "E22-ddr5-5600-post-20261129",
@@ -59,45 +59,58 @@
             "value": "1,330.2 GB/s (SwiGLU) · 1,292.8 GB/s (lm_head)",
             "pct": 81,
             "kind": "wire",
-            "note": "81.2% of 1,638 GB/s HBM2e peak (142.4 us SwiGLU, 1.05 ms lm_head); M=9..16 MFMA16 +49.4% pp12 / +42.2% pp16 (efc36f1b9)"
+            "note": "81.2% of 1,638 GB/s HBM2e peak (142.4 us SwiGLU, 1.05 ms lm_head); M=9..16 MFMA16 +49.4% pp12 / +42.2% pp16 (efc36f1b9)",
+            "cuda_ref_pct": 80,
+            "cuda_ref_label": "CUDA ~80% (llama.cpp SOL; ExL2 75%)"
           },
           {
             "label": "Dense Q8_0 GEMV/GEMM (V5I / q8wv)",
             "value": "1,037–1,104 GB/s",
             "pct": 67,
             "kind": "wire",
-            "note": "65–69% of HBM2e across 27B verify shapes"
+            "note": "65–69% of HBM2e across 27B verify shapes",
+            "cuda_ref_pct": 80,
+            "cuda_ref_label": "CUDA ~80% (llama.cpp SOL; ExL2 75%)"
           },
           {
             "label": "RF7 FlashAttention verify (@128k–131k)",
             "value": "897–915 GB/s",
             "pct": 56,
             "kind": "wire",
-            "note": "1.45–2.37× vs baseline FA (55–56% of HBM2e)"
+            "note": "1.45–2.37× vs baseline FA (55–56% of HBM2e)",
+            "cuda_ref_pct": 88,
+            "cuda_ref_label": "CUDA 88% (FA4 H200 @ B≥8)"
           },
           {
             "label": "27B Q8_0 e2e no-spec decode (tg64 @ d32k)",
             "value": "~852 GB/s",
             "pct": 52,
             "kind": "wire",
-            "note": "29.7 tok/s × ~28.7 GB weights (~52–53% wire utilization)"
+            "note": "29.7 tok/s × ~28.7 GB weights (~52–53% wire utilization)",
+            "cuda_ref_pct": 78,
+            "cuda_ref_label": "CUDA 78% megakernel (~50% stock vLLM)"
           },
           {
             "label": "A3B MoE MUL_MAT_ID experts (n=3)",
             "value": "750–814 GB/s",
             "pct": 48,
             "kind": "wire",
-            "note": "46–50% of HBM2e — active headroom target toward 1.1+ TB/s"
+            "note": "46–50% of HBM2e — active headroom target toward 1.1+ TB/s",
+            "cuda_ref_pct": 58,
+            "cuda_ref_label": "CUDA 58% MonoMoE B=8 (49% B=4, vLLM 31%)"
           },
           {
             "label": "Launch-bound tail (router F32, norm, quant)",
             "value": "18–69 GB/s",
             "pct": 4,
             "kind": "fusion",
-            "note": "Latency-bound, not BW-bound — why TAIL-FUSE-2 & scratch reuse win"
+            "note": "Latency-bound, not BW-bound — why TAIL-FUSE-2 & scratch reuse win",
+            "cuda_ref_pct": 17,
+            "cuda_ref_label": "CUDA ~17% unfused rotary/tail"
           }
         ],
-        "spec_callout": "Speculative apparent throughput: 27B Q8_0 + DFlash2 at 140 tok/s delivers ~4.0 TB/s equivalent dense weight rate (~2.5× physical HBM2e) by amortizing one weight read across accepted draft tokens."
+        "spec_callout": "Speculative apparent throughput: 27B Q8_0 + DFlash2 at 140 tok/s delivers ~4.0 TB/s equivalent dense weight rate (~2.5× physical HBM2e) by amortizing one weight read across accepted draft tokens.",
+        "cuda_ref_note": "Red markers show published CUDA % of HBM peak on equivalent op/workload classes (H100/H200/RTX 5090)."
       }
     },
     "cpu": {
@@ -134,31 +147,40 @@
             "value": "98.7–110.7 GB/s",
             "pct": 83,
             "kind": "wire",
-            "note": "76–86% of quarter ceiling (lm_head 110.7, fullattn 104.4, GDN 102.5, MMID 101.4)"
+            "note": "76–86% of quarter ceiling (lm_head 110.7, fullattn 104.4, GDN 102.5, MMID 101.4)",
+            "cuda_ref_pct": 80,
+            "cuda_ref_label": "CUDA ~80% dense / 58% MoE (EPYC F16 88%)"
           },
           {
             "label": "4×24T local-quarter MoE scaling (35B-A3B MTP)",
             "value": "~500 GB/s eq",
             "pct": 93,
             "kind": "spec",
-            "note": "151.6 tok/s agg across 4 local memory controllers (avoids 96T cross-quarter IF/barrier tax)"
+            "note": "151.6 tok/s agg across 4 local memory controllers (avoids 96T cross-quarter IF/barrier tax)",
+            "cuda_ref_pct": null,
+            "cuda_ref_label": "Speculative apparent (multi-token reuse)"
           },
           {
             "label": "Q38FN UD-IQ4_XS op kernels (C21 24T census)",
             "value": "90.5–102.9 GB/s",
             "pct": 76,
             "kind": "wire",
-            "note": "70–80% of quarter ceiling (lm_head 102.9, GDN 102.5, exps_down 97.9); post-E22 96T trace pending"
+            "note": "70–80% of quarter ceiling (lm_head 102.9, GDN 102.5, exps_down 97.9); post-E22 96T trace pending",
+            "cuda_ref_pct": 75,
+            "cuda_ref_label": "CUDA 75% ExL2 4-bit / 58% H200 MoE"
           },
           {
             "label": "460B MXFP4 48T profiler (lm_head vs small dense)",
             "value": "258.5 / 50.8 GB/s",
             "pct": 52,
             "kind": "fusion",
-            "note": "5,405 graph nodes (~2,947 barriers) saturate at 48T (7.98 vs 7.87 tok/s @ 96T); FA 33.8% + dense 22.0% moving to MI210"
+            "note": "5,405 graph nodes (~2,947 barriers) saturate at 48T (7.98 vs 7.87 tok/s @ 96T); FA 33.8% + dense 22.0% moving to MI210",
+            "cuda_ref_pct": 58,
+            "cuda_ref_label": "CUDA 58% H200 MoE (~50% stock vLLM e2e)"
           }
         ],
-        "spec_callout": "Why speculation diverges by MoE sparsity: MTP/DFlash2 shines on 35B-A3B & 125B Q38FN, but pure-CPU DSpark on 460B MXFP4 activates ~5.5× more distinct experts per verify batch — multiplying bytes read per step and cancelling the draft gain."
+        "spec_callout": "Why speculation diverges by MoE sparsity: MTP/DFlash2 shines on 35B-A3B & 125B Q38FN, but pure-CPU DSpark on 460B MXFP4 activates ~5.5× more distinct experts per verify batch — multiplying bytes read per step and cancelling the draft gain.",
+        "cuda_ref_note": "Red markers show equivalent CUDA % of HBM peak (EPYC F16 GEMV ceiling sits at 88%)."
       }
     }
   },

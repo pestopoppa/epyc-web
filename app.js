@@ -95,6 +95,11 @@ function renderEnvelope() {
     const tiersHtml = eff.tiers
       .map((t) => {
         const pct = Math.max(2, Math.min(100, Number(t.pct) || 0));
+        const hasRef =
+          typeof t.cuda_ref_pct === "number" &&
+          Number.isFinite(t.cuda_ref_pct) &&
+          t.cuda_ref_pct > 0;
+        const refPct = hasRef ? Math.max(2, Math.min(99, t.cuda_ref_pct)) : null;
         const kindCls = t.kind ? " kind-" + esc(t.kind) : "";
         return (
           '<div class="bw-tier">' +
@@ -105,21 +110,40 @@ function renderEnvelope() {
             '">' +
             esc(t.value) +
             "</strong></div>" +
-            '<div class="bw-bar-track"><div class="bw-bar-fill' +
-            kindCls +
-            '" style="width:' +
-            pct +
-            '%"></div></div>' +
-            (t.note ? '<div class="bw-tier-note">' + esc(t.note) + "</div>" : "") +
+            '<div class="bw-bar-track">' +
+              '<div class="bw-bar-fill' +
+              kindCls +
+              '" style="width:' +
+              pct +
+              '%"></div>' +
+              (hasRef
+                ? '<span class="bw-cuda-marker" style="left:' +
+                  refPct +
+                  '%" title="' +
+                  esc(t.cuda_ref_label || "CUDA reference " + refPct + "%") +
+                  '"></span>'
+                : "") +
+            "</div>" +
+            '<div class="bw-tier-foot">' +
+              (t.note ? '<div class="bw-tier-note">' + esc(t.note) + "</div>" : "<div></div>") +
+              (t.cuda_ref_label
+                ? '<span class="bw-cuda-tag' +
+                  (hasRef ? "" : " na") +
+                  '">' +
+                  esc(t.cuda_ref_label) +
+                  "</span>"
+                : "") +
+            "</div>" +
           "</div>"
         );
       })
       .join("");
     return (
       '<div class="bw-tier-list">' +
-        '<div class="bw-tier-hdr"><span>Achieved Effective Bandwidth</span><span>' +
+        '<div class="bw-tier-hdr"><span>Achieved Effective Bandwidth</span>' +
+        '<span class="bw-hdr-right"><span class="bw-legend-red"><i aria-hidden="true"></i>CUDA eq. % peak</span> · <span>' +
         esc(titleRight || "") +
-        "</span></div>" +
+        "</span></span></div>" +
         tiersHtml +
       "</div>" +
       (eff.spec_callout
