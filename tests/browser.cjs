@@ -56,9 +56,15 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /32\.97/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /48\.29/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /Q4_K GET_ROWS/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,109 GB\/s/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,201 GB\/s/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /201 GB\/s/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /178 GB\/s/);
     assert.ok((await page.locator(".bw-cuda-marker").count()) >= 8);
     assert.match(await page.locator("#method").innerText(), /Three kinds of GB\/s/);
-    assert.match(await page.locator("[data-track-pills]").innerText(), /C27-r5 \(857d70ad1\)/);
+    assert.match(await page.locator("[data-track-pills]").innerText(), /C27-r10-GPU \/ C27-r7-CPU W14/);
+    assert.match(await page.locator("[data-track-pills]").innerText(), /932491382/);
+    assert.match(await page.locator("[data-track-pills]").innerText(), /1818711cf/);
 
     // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid In-Flight
     assert.equal(await page.locator(".card").count(), 14);
