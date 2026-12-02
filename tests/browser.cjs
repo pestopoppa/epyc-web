@@ -62,7 +62,10 @@ const root = path.resolve(__dirname, "..");
 
     // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid In-Flight
     assert.equal(await page.locator(".card").count(), 14);
-    assert.equal(await page.locator("[data-levers-body] tr").count(), 22);
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 23);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /d3c836d57/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /40\.62/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /144\.45/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /dad79160d/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /144\.31/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /\+49\.60%/);
@@ -95,11 +98,11 @@ const root = path.resolve(__dirname, "..");
 
     // Progressive single-panel kernel history expansion back to v1
     await page.locator("[data-history-more]").click();
-    assert.ok((await page.locator("[data-levers-body] tr").count()) > 22);
+    assert.ok((await page.locator("[data-levers-body] tr").count()) > 23);
     await page.locator("[data-history-all]").click();
     assert.match(await page.locator("[data-levers-body]").innerText(), /v1 → v2/);
     await page.locator("[data-history-reset]").click();
-    assert.equal(await page.locator("[data-levers-body] tr").count(), 22);
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 23);
 
     // Every card prominently labels WEIGHT QUANTIZATION and shows Single-Stream
     const cards = page.locator(".card");
