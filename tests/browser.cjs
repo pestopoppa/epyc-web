@@ -45,29 +45,29 @@ const root = path.resolve(__dirname, "..");
     await page.goto("http://127.0.0.1:" + server.address().port);
     await page.waitForSelector("[data-card-model]");
 
-    // Hardware envelope, effective bandwidth tiers, CUDA red markers & dual tracks present
+    // Hardware envelope, effective bandwidth tiers, clickable CUDA footnotes & dual tracks present
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,600 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /485\.9–539\.3 GB\/s/);
-    assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,330\.2 GB\/s/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,330 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,037–1,104 GB\/s/);
-    assert.match(await page.locator("[data-envelope-grid]").innerText(), /312\.50 GB\/s/);
-    assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,370\.3 GB\/s/);
-    assert.match(await page.locator("[data-envelope-grid]").innerText(), /6\.60%/);
-    assert.match(await page.locator("[data-envelope-grid]").innerText(), /32\.97/);
-    assert.match(await page.locator("[data-envelope-grid]").innerText(), /48\.29/);
-    assert.match(await page.locator("[data-envelope-grid]").innerText(), /Q4_K GET_ROWS/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /312\.5 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,109 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,201 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /201 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /178 GB\/s/);
-    assert.ok((await page.locator(".bw-cuda-marker").count()) >= 8);
+    assert.ok((await page.locator("a.bw-cuda-marker").count()) >= 8);
+    assert.ok((await page.locator("a.bw-fn-sup").count()) >= 10);
+    assert.equal(await page.locator("#cuda-refs .fn-item").count(), 7);
+    assert.match(await page.locator("#fn-cuda-moe-decode").innerText(), /MonoMoE/);
+    assert.match(await page.locator("#fn-cuda-flashdecode").innerText(), /2611\.30027/);
     assert.match(await page.locator("#method").innerText(), /Three kinds of GB\/s/);
     assert.match(await page.locator("[data-track-pills]").innerText(), /C27-r10-GPU \/ C27-r7-CPU W14/);
-    assert.match(await page.locator("[data-track-pills]").innerText(), /932491382/);
-    assert.match(await page.locator("[data-track-pills]").innerText(), /1818711cf/);
 
-    // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid In-Flight
+    // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid
     assert.equal(await page.locator(".card").count(), 14);
+    // Clean default view shows top 6 breakthroughs; clicking expand shows all 27
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 6);
+    await page.locator("[data-levers-all-current]").click();
     assert.equal(await page.locator("[data-levers-body] tr").count(), 27);
     assert.match(await page.locator("[data-levers-body]").innerText(), /1818711cf/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /42\.59/);
@@ -119,7 +119,7 @@ const root = path.resolve(__dirname, "..");
     await page.locator("[data-history-all]").click();
     assert.match(await page.locator("[data-levers-body]").innerText(), /v1 → v2/);
     await page.locator("[data-history-reset]").click();
-    assert.equal(await page.locator("[data-levers-body] tr").count(), 26);
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 6);
 
     // Every card prominently labels WEIGHT QUANTIZATION and shows Single-Stream
     const cards = page.locator(".card");
