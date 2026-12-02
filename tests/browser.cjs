@@ -62,9 +62,22 @@ const root = path.resolve(__dirname, "..");
 
     // 14 unified cards: 6 GPU + 6 CPU + 2 Hybrid In-Flight
     assert.equal(await page.locator(".card").count(), 14);
-    assert.equal(await page.locator("[data-levers-body] tr").count(), 18);
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 20);
     assert.match(await page.locator("[data-levers-body]").innerText(), /66962c18f/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /339922d77/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /159cd237e/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /135\.76/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /\+42\.47%/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /35\.95/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /\+17\.25%/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /192\.52/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /\+39\.22%/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /75\.00/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /\+12\.24%/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /ab8155573-w11/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /\+35\.21%/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /\+53\.29%/);
+    assert.match(await page.locator("[data-levers-body]").innerText(), /38\.10/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /497\.38/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /\+29\.09%/);
     assert.match(await page.locator("[data-levers-body]").innerText(), /334\.77/);
@@ -76,11 +89,11 @@ const root = path.resolve(__dirname, "..");
 
     // Progressive single-panel kernel history expansion back to v1
     await page.locator("[data-history-more]").click();
-    assert.ok((await page.locator("[data-levers-body] tr").count()) > 18);
+    assert.ok((await page.locator("[data-levers-body] tr").count()) > 20);
     await page.locator("[data-history-all]").click();
     assert.match(await page.locator("[data-levers-body]").innerText(), /v1 → v2/);
     await page.locator("[data-history-reset]").click();
-    assert.equal(await page.locator("[data-levers-body] tr").count(), 18);
+    assert.equal(await page.locator("[data-levers-body] tr").count(), 20);
 
     // Every card prominently labels WEIGHT QUANTIZATION and shows Single-Stream
     const cards = page.locator(".card");
