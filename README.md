@@ -23,15 +23,16 @@ Unified from frozen GPU track `C27-r20-GPU` (`48b191b4c`) + frozen CPU track `C2
 
 | Model | Surface | Recipe | Prefill (`d32k`) | `np=1` (`d32k`) | `np=4` (`sum t/s`) |
 |---|---|---|---|---|---|
-| **Qwen3.6-35B-A3B** (`Q8_0`) | MI210 GPU | `draft-mtp` | `1,740 t/s` (`2,638` short) | `151.6 t/s` | `178.5 t/s` (`d32k`) |
-| **Qwen3.8-27B** (`Q8_0`) | MI210 GPU | `DFlash2` + `I8PC=1` | `1,185 t/s` | `175.4 t/s` | `180.5 t/s` (short) |
+| **Qwen3.6-35B-A3B** (`Q8_0`) | MI210 GPU | `draft-mtp` | `3,023 t/s` | `151.6 t/s` | `178.5 t/s` (`235.1` `np=8`) |
+| **Qwen3.8-27B** (`Q8_0`) | MI210 GPU | `DFlash2` + `I8PC=1` | `1,185 t/s` | `175.4 t/s` | `292.9 t/s` (`218.1` `d128k`) |
 | **Qwen3-VL-30B-A3B** (`Q4_K_M`) | MI210 GPU | Direct MoE | `401 t/s` | `39.0 t/s` | — |
-| **Inkling-2-Mini** (`NVFP4`) | MI210 GPU | `draft-dspark` | `664 t/s` | `72.0 t/s` | `43.3 t/s` (`d8k`) |
+| **Inkling-2-Mini** (`NVFP4`) | MI210 GPU | `draft-dspark` | `664 t/s` | `72.0 t/s` | `146.9 t/s` (`65.4` `d128k`) |
 | **Qwen3.6-35B-A3B** (`Q8_0`) | 96T CPU | `draft-mtp` | `256 t/s` | `44.9 t/s` | — |
 | **Qwen3.8-Flash-Next** (`Q4_K_M`) | 96T CPU | `MTP D5` | `417 t/s` | `60.4 t/s` | — |
 | **DeepSeek-V4.1-Flash** (`MXFP4`) | 96T CPU | Direct MoE | `124 t/s` | `16.3 t/s` (`d8k`) | — |
 | **Qwen3-VL-30B-A3B** (`Q4_K_M`) | 96T CPU | Direct MoE | `260 t/s` | `45.8 t/s` | — |
-| **Qwen3.8-Flash-Next** | Hybrid MI210+CPU | `-ncmoe 10` + `MTP` | `1,021 t/s` (`d16k`) | `52.0 t/s` | `109.3 t/s` (short) |
+| **Qwen3.8-Flash-Next** | Hybrid MI210+CPU | `-ncmoe 10` + `MTP` | `984 t/s` | `52.0 t/s` | `82.7 t/s` |
+| **DeepSeek-V4.1-Flash** (`MXFP4`) | Hybrid MI210+CPU | `-ncmoe 37` + `DSpark` | `153.5 t/s` | `11.6 t/s` | `15.0 t/s` (short) |
 
 ## Sync & Validation
 
