@@ -45,7 +45,7 @@ const root = path.resolve(__dirname, "..");
     await page.goto("http://127.0.0.1:" + server.address().port);
     await page.waitForSelector("[data-card-model]");
 
-    // Hardware envelope, effective bandwidth tiers, clickable CUDA footnotes & dual tracks present
+    // Hardware envelope, effective bandwidth tiers, clickable CUDA footnotes & single production v11 track
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,600 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /485\.9–539\.3 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,330 GB\/s/);
@@ -61,7 +61,13 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator("#fn-cuda-moe-decode").innerText(), /MonoMoE/);
     assert.match(await page.locator("#fn-cuda-flashdecode").innerText(), /2611\.30027/);
     assert.match(await page.locator("#method").innerText(), /Three kinds of GB\/s/);
-    assert.match(await page.locator("[data-track-pills]").innerText(), /C27-r11-GPU \/ C27-r7-CPU W14/);
+    assert.match(await page.locator("#method").innerText(), /production-consolidated-v11/);
+    assert.equal(await page.locator("[data-track-pills] .track-pill").count(), 1);
+    assert.equal(await page.locator(".track-pill.cand").count(), 0);
+    assert.match(await page.locator("[data-track-pills]").innerText(), /Production: v11 \(32a68f07a · b10944\)/);
+    assert.equal(await page.locator("[data-track]").count(), 0);
+    assert.equal(await page.locator(".lane-vals").count(), 0);
+    assert.ok((await page.locator(".lane-single").count()) >= 14);
 
     // 14 unified cards: fastest served headlines at reasonable context
     assert.equal(await page.locator(".card").count(), 14);
@@ -141,9 +147,12 @@ const root = path.resolve(__dirname, "..");
     assert.equal(await page.locator(".card").count(), 2);
     await page.locator('[data-filter="all"]').click();
 
-    // Clicking the card body opens the popup directly on ctx x np matrix
+    // Clicking the card body opens the popup directly on ctx x np matrix (single production v11 track)
     await page.locator('[data-card-model="gpu-qwen36-35b-a3b"] h3').click();
-    assert.match(await page.locator(".ctxnp-heatmap").innerText(), /229\.6/);
+    assert.equal(await page.locator("[data-mtrack]").count(), 0);
+    assert.equal(await page.locator(".ctxnp-heatmap .cell-v10").count(), 0);
+    assert.equal(await page.locator(".compare-bars").count(), 0);
+    assert.equal(await page.locator(".performance-grid thead th").count(), 2);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /187–190/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /295\.52/);
     assert.match(await page.locator(".ctxnp-heatmap").innerText(), /306\.75/);
