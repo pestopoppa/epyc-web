@@ -1,4 +1,4 @@
-# AMD AI Lab — `production-consolidated-v11`
+# PestoPoppa Inference Lab — `production-consolidated-v11`
 
 Outward-facing serving-speed showcase and hardware-roofline reference for **AMD EPYC 9655** (96C/192T, NPS4, 12×96 GB DDR5-5600 `E22`) + **AMD Instinct MI210** (64 GiB HBM2e, ROCm 6.2), running our unified **[`production-consolidated-v11`](https://github.com/pestopoppa/llama.cpp/tree/production-consolidated-v11)** (`32a68f07a` / `b10944`, `-DLLAMA_LLGUIDANCE=ON`) kernel release.
 

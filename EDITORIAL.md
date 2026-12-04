@@ -1,8 +1,8 @@
-# AMD AI Lab editorial & evidence policy (updated 2026-11-30)
+# PestoPoppa Inference Lab editorial & evidence policy (updated 2026-11-30)
 
 ## Dual-track presentation: Production v10 + Unified C25/C26 Champion Candidate
 
-As of 2026-11-30, AMD AI Lab serves as the project's outward-facing status and
+As of 2026-11-30, PestoPoppa Inference Lab serves as the project's outward-facing status and
 hardware achievement page. It tracks **both**:
 
 1. **Frozen Production `v10`** (`production-consolidated-v10`, commit `ffc1bac82`,
