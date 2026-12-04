@@ -37,14 +37,14 @@
       "bandwidth_gbs": 1600,
       "effective_bandwidth": {
         "ceiling_gbs": 1638,
-        "ceiling_label": "1,638 GB/s HBM2e nameplate (~1,500\u20131,600 GB/s practical stream)",
+        "ceiling_label": "1,638 GB/s HBM2e nameplate \u00b7 1,433 GB/s measured sustained (STREAM-style copy, 2026-08-03)",
         "tiers": [
           {
             "label": "Dense Q8_0 M=1 GEMV (v11)",
             "value": "1,330 GB/s (SwiGLU) \u00b7 1,293 GB/s (lm_head)",
             "pct": 81,
             "kind": "wire",
-            "note": "Zero-LDS norm+RoPE & FWHT64 fusion; 81.2% of 1,638 GB/s HBM2e peak.",
+            "note": "Zero-LDS norm+RoPE & FWHT64 fusion; 81.2% of the 1,638 GB/s nameplate, 92.8% of the measured 1,433 GB/s.",
             "cuda_ref_pct": 80,
             "cuda_ref_label": "CUDA ~80% (llama.cpp SOL; ExL2 75%)",
             "cuda_ref_footnotes": [
@@ -53,10 +53,10 @@
           },
           {
             "label": "27B Q8_0 end-to-end decode (v11)",
-            "value": "1,118 GB/s bit-exact \u00b7 1,200 GB/s I8PC=1",
-            "pct": 73,
+            "value": "1,050 GB/s bit-exact \u00b7 1,163 GB/s I8PC=1",
+            "pct": 64,
             "kind": "wire",
-            "note": "DFlash2 max-perf reaches 132.3 t/s short (code), 175.4 t/s at d8k\u2013d32k, and 180.5 sum np=4.",
+            "note": "Modeled: ~28.7 GB read per token \u00d7 36.57 / 40.51 t/s plain decode (v11 gate, tg64, d0). DFlash2 max-perf reaches 132.3 t/s short (code), 175.4 t/s at d8k\u2013d32k, and 180.5 sum np=4.",
             "cuda_ref_pct": 78,
             "cuda_ref_label": "CUDA 78% megakernel (~50% vLLM)",
             "cuda_ref_footnotes": [
@@ -89,10 +89,10 @@
           },
           {
             "label": "FlashAttention long-context (128k \u00b7 v11)",
-            "value": "1,217 GB/s Q8/Q8 (74%) \u00b7 1,518 GB/s Q8/Q4 eq (93%)",
+            "value": "1,217 GB/s Q8/Q8 (74%) \u00b7 1,161 GB/s physical on Q8/Q4 KV (71%)",
             "pct": 74,
             "kind": "wire",
-            "note": "27B d128k: 1,216.8 GB/s nq=1 (74.3% HBM2e) & 878.4 GB/s nq=8 verify (0 spills) on Q8/Q8; 1,517.6 GB/s nq=1 / 1,223.1 GB/s nq=4 Q8-eq on asymmetric Q8/Q4 KV (\u221223.5% KV VRAM).",
+            "note": "27B d128k: 1,216.8 GB/s nq=1 (74.3% HBM2e) & 878.4 GB/s nq=8 verify (0 spills) on Q8/Q8; 1,160.5 GB/s physical nq=1 on asymmetric Q8/Q4 KV (1,517.6 GB/s if the Q4 bytes are counted as Q8; that is an equivalent, not a physical rate) (\u221223.5% KV VRAM).",
             "cuda_ref_pct": 88,
             "cuda_ref_label": "CUDA 88% (FA4 H200 @ B\u22658)",
             "cuda_ref_footnotes": [
@@ -113,7 +113,7 @@
           }
         ],
         "spec_callout": "Speculative apparent throughput (v11): 27B Q8_0 + DFlash2 reaches 132.3 t/s short code / 175.4 t/s d8k\u2013d32k (191.0 sum np=2, 180.5 sum np=4); 35B-A3B draft-mtp reaches 151.1\u2013151.6 t/s np=1 / 340.3 sum np=4 / 394.1 sum np=8.",
-        "cuda_ref_note": "Red markers show published CUDA % of HBM peak on equivalent workloads (H100 / H200 / RTX 5090 / L4)."
+        "cuda_ref_note": "Red markers show published CUDA % of HBM peak on equivalent workloads (H100 / H200 / RTX 5090 / L4). Percentages are of the 1,638 GB/s nameplate; against the measured 1,433 GB/s they are 1.143\u00d7 higher."
       }
     },
     "cpu": {
@@ -536,7 +536,7 @@
         "active_bytes": "~28.7 GB / tok dense Q8_0 (25.7 GB body + 1.35 GB lm_head + KV)",
         "realized_bw": "1,330 GB/s SwiGLU GEMV \u00b7 1,037\u20131,104 GB/s verify GEMV/GEMM \u00b7 915 GB/s FA",
         "roofline_pct": "81.2% M=1 SwiGLU \u00b7 67% verify GEMM \u00b7 56% FlashAttention",
-        "apparent_bw": "~3.8 TB/s eq @ 132.3 t/s (short) \u00b7 ~5.0 TB/s eq @ 175.4 t/s (d8k\u2013d32k)",
+        "apparent_bw": "Speculative apparent, not physical bandwidth: ~3.8 TB/s eq @ 132.3 t/s (short) \u00b7 ~5.0 TB/s eq @ 175.4 t/s (d8k\u2013d32k)",
         "takeaway": "DFlash2 with LLAMA_KV_HEAD_MAJOR=1 and GGML_HIP_I8PC=1 sustains 175.4 t/s out to 32k context and 191.0 sum-slot t/s at np=2."
       },
       "headline_value": "175.4 t/s",

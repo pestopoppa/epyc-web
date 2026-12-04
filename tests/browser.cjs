@@ -51,7 +51,7 @@ const root = path.resolve(__dirname, "..");
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,330 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,037–1,104 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /312\.5 GB\/s/);
-    assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,118 GB\/s/);
+    assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,163 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /1,200 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /191 GB\/s/);
     assert.match(await page.locator("[data-envelope-grid]").innerText(), /162–178 GB\/s/);
