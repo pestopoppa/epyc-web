@@ -1,41 +1,36 @@
-# PestoPoppa Inference Lab — `production-consolidated-v11`
+# PestoPoppa Inference Lab — `production-consolidated-v12`
 
-Outward-facing serving-speed showcase and hardware-roofline reference for **AMD EPYC 9655** (96C/192T, NPS4, 12×96 GB DDR5-5600 `E22`) + **AMD Instinct MI210** (64 GiB HBM2e, ROCm 6.2), running our unified **[`production-consolidated-v11`](https://github.com/pestopoppa/llama.cpp/tree/production-consolidated-v11)** (`32a68f07a` / `b10944`, `-DLLAMA_LLGUIDANCE=ON`) kernel release.
+Outward-facing serving-speed showcase for **AMD EPYC 9655** (96C/192T, NPS4, DDR5-5600 E22) + **2x AMD Instinct MI210** (64 GiB HBM2e each; PCIe Gen4 x16, NUMA 1 + NUMA 2).
+Per-model Pure-GPU matrices use a **single MI210, 64 GiB HBM2e** serving envelope.
 
+Production: **[production-consolidated-v12](https://github.com/pestopoppa/llama.cpp/tree/production-consolidated-v12)**, `fdfabc802` (`fdfabc802ac26c13b1b1bd9dfd6de53508b80972`), `b11498`, `-DLLAMA_LLGUIDANCE=ON`, **2026-12-10**.
 Static HTML, CSS, and JavaScript with zero build step or external font dependency.
 
-## Production Kernel State (`production-consolidated-v11`)
+## Wave 1 verified d32k serving speeds
 
-Unified from frozen GPU track `C27-r20-GPU` (`48b191b4c`) + frozen CPU track `C27-r7-cpu-final` (`d8e3ccea4`), `chattr +i` locked in `/mnt/raid0/llm/kernels/production/{gpu,cpu}` and verified across ROCm0/CPU TBO, WikiText-2 KLD/Pinsker, bit-exact SHA256, and live serving gates.
+All v12 values come from committed `epyc-inference-research@origin/main` JSON receipts named in each card. Concurrent rates are steady overlap sum tok/s; prefill is warm np=1 prefill.
 
-### Key Kernel Breakthroughs in `v11`
+| Model | Surface / recipe | Prefill | np=1 | np=4 sum |
+|---|---|---|---|---|
+| Qwen4-35B-A3B | gpu · Q4_K_M · np=1 MTP · np=2/4/8 pure · Q8/Q8 KV | 1,490 t/s | 179.96 t/s | 299.07 t/s |
+| Qwen3-VL-30B-A3B | gpu · Q4_K_M · Text-only · no drafter · Q8/Q8 KV | 691 t/s | 40.18 t/s | 41.42 t/s |
+| Qwen3.8-Flash-Next (125B MoE) | cpu · UD-IQ4_XS · 48T-MI · no drafter | 446 t/s | 33.59 t/s | 35.95 t/s |
+| DeepSeek-V4.1-Flash (460B MoE) | cpu · MXFP4 · 48T · no drafter | 273 t/s | 14.15 t/s | 30.33 t/s |
+| Qwen3-VL-30B-A3B | cpu · Q4_K_M · 48T · no drafter | 516 t/s | 31.23 t/s | 38.90 t/s |
 
-- **MI210 GPU (CDNA2 / gfx90a):**
-  - **Long-context FlashAttention (`128k` verify):** `GGML_HIP_FA_MMA_Q=1` zero-extra-LDS wave64 DPP dequantized MFMA FlashAttention (`D=128/256/512/576`, `-98.5%..-99.9%` scratch) + `Q8_0/Q4_0` KV vector paths → **`1,217 GB/s` (74% HBM2e)** on `Q8/Q8` and **`1,518 GB/s` eq (93% HBM2e)** on `Q8/Q4`.
-  - **Speculative decoding & graph fusion:** `LLAMA_KV_HEAD_MAJOR=1` + `GGML_HIP_I8PC=1` (`q8pc_mul_mat_det_r64_m32`), 23-op `k_moe_red_shexp_add_rms_norm_mul_f32` mega-fusion + `q8m1_gemv_pair` twin GEMV fusion (cutting `35B-A3B` launches/tok by `-48.4%`), and fused GDN/Mamba kernels (`GDN-FUSED` + `LLAMA_DEVICE_ACCEPT=1`).
-  - **Constrained decoding:** Built with `-DLLAMA_LLGUIDANCE=ON` for zero-overhead structured output.
-- **EPYC 9655 CPU (Zen 5 / AVX-512, DDR5-5600 `E22`):**
-  - **Bandwidth-ceiling GEMV & MoE:** Reaches **`515 GB/s` (94% of 96T DDR5-5600 STREAM)** on MXFP4 MoE (`DeepSeek-V4.1-Flash` / `Qwen3.8-Flash-Next`) and **`~470 GB/s` (86%)** on Q8_0/Q4_K_M with `numactl --interleave=all` + `GGML_NOHUGEPAGE=1`.
-  - **Long-context CPU prefill:** Query-tiled sparse prefill FlashAttention + safe QSA mask elision for `Qwen3.8-Flash-Next` (`d32k–d64k`).
-  - **NUMA placement discipline:** `24T --membind`, `48T --interleave=0,1`, `96T --interleave=all` + `GGML_NOHUGEPAGE=1`.
+Qwen4: np=1 MTP Short–d1M (7/7), pure Q8/Q8 KV np=2/4/8 Short–d128k (12/12); deep concurrent cells are Pending because no committed deep receipt exists. Receipt model filenames say Q4_K_M; the requested Q8_0 weight label awaits alias confirmation. GPU Qwen3-VL includes d8k (15/15). CPU cards are 48T or 48T-MI (12/12 each); 96T passes are queued.
 
-### Verified `d32k` Serving Speeds (`v11`, Max-Performance Recipes)
+Qwen3.8-27B GPU and both hybrid cards retain their numbers as **v11 baseline — v12 re-measurement in progress**. Speech, OCR, image cards and historical kernel provenance are retained.
 
-| Model | Surface | Recipe | Prefill (`d32k`) | `np=1` (`d32k`) | `np=4` (`sum t/s`) |
-|---|---|---|---|---|---|
-| **Qwen3.6-35B-A3B** (`Q8_0`) | MI210 GPU | `draft-mtp` | `3,023 t/s` | `151.6 t/s` | `178.5 t/s` (`235.1` `np=8`) |
-| **Qwen3.8-27B** (`Q8_0`) | MI210 GPU | `DFlash2` + `I8PC=1` | `1,185 t/s` | `175.4 t/s` | `292.9 t/s` (`218.1` `d128k`) |
-| **Qwen3-VL-30B-A3B** (`Q4_K_M`) | MI210 GPU | Direct MoE | `401 t/s` | `39.0 t/s` | — |
-| **Inkling-2-Mini** (`NVFP4`) | MI210 GPU | `draft-dspark` | `664 t/s` | `72.0 t/s` | `146.9 t/s` (`65.4` `d128k`) |
-| **Qwen3.6-35B-A3B** (`Q8_0`) | 96T CPU | `draft-mtp` | `256 t/s` | `44.9 t/s` | — |
-| **Qwen3.8-Flash-Next** (`Q4_K_M`) | 96T CPU | `MTP D5` | `417 t/s` | `60.4 t/s` | — |
-| **DeepSeek-V4.1-Flash** (`MXFP4`) | 96T CPU | Direct MoE | `124 t/s` | `16.3 t/s` (`d8k`) | — |
-| **Qwen3-VL-30B-A3B** (`Q4_K_M`) | 96T CPU | Direct MoE | `260 t/s` | `45.8 t/s` | — |
-| **Qwen3.8-Flash-Next** | Hybrid MI210+CPU | `-ncmoe 10` + `MTP` | `984 t/s` | `52.0 t/s` | `82.7 t/s` |
-| **DeepSeek-V4.1-Flash** (`MXFP4`) | Hybrid MI210+CPU | `-ncmoe 37` + `DSpark` | `153.5 t/s` | `11.6 t/s` | `15.0 t/s` (short) |
+## v12 highlights and external upstream anchors
 
-## Sync & Validation
+- Production v12 unifies the verified CPU/GPU release with LLGUIDANCE enabled.
+- External upstream `origin/master@0a59041a3`: CPU Qwen3.8-Flash-Next IQ4_XS 48T pp512 mean **181.344 → 550.831 t/s**, paired ratio **3.03768×** (3 reps; Wave 39 precursor). `EIR@8a760c730`, `data/wave39-20261208/P-UPSTREAM-CPU-1-RECEIPT-20261208.json`.
+- GPU Qwen3.8-27B Q8_0 pp512 mean **902.83 → 1285.275 t/s** (3 reps; upstream ROCm 6.4.1 container, v12 ROCm 6.2 host). `EIR@651d3eb9d`, `data/wave40-20261209/P-UPSTREAM-GPU-1-RECEIPT-20261209.json`.
 
-- Local mirror served by the hub dashboard at `/amd-ai-lab/` (`epyc-root/dashboard/static/amd-ai-lab/`).
-- Syntax check: `node --check app.js`
-- Browser test: `node tests/browser.cjs` (requires Playwright)
+## Sync & validation
+
+The hub serves the publication snapshot at `/amd-ai-lab/`. Copy only `index.html`, `README.md`, and `data/catalog.json`; preserve the hub's chain timeline JavaScript and styles.
+Run Node syntax/browser checks and the serving scoreboard, exporter drift, and chain timeline tests with `HIP_VISIBLE_DEVICES=-1 nice -n 19 taskset -c 24-31`.
+
+Protected renderer limitation: unchanged `app.js` hardcodes the historical v11 production-pill fallback and modal GitHub link; static HTML and catalog metadata carry v12.
