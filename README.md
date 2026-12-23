@@ -40,3 +40,9 @@ The hub serves the publication snapshot at `/amd-ai-lab/`. Copy only `index.html
 Run Node syntax/browser checks and the serving scoreboard, exporter drift, and chain timeline tests with `HIP_VISIBLE_DEVICES=-1 nice -n 19 taskset -c 24-31`.
 
 Protected renderer limitation: unchanged `app.js` hardcodes a historical production-pill fallback and modal GitHub link; static HTML and catalog metadata carry v13.1.
+
+## License
+
+MITNC-1.0 (`LicenseRef-MITNC-1.0`, see [LICENSE](LICENSE)) applies to first-party material in this repository. Third-party material is excluded from that grant and keeps its own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Models are under their own licenses (see per-model notes in the registry / `research/intake_index.yaml`).
+
+**Migration boundary:** this repository was previously distributed under the MIT License. Relicensing is prospective only: copies obtained before the relicensing commit (the commit that first introduces the MITNC-1.0 `LICENSE`; locate it with `git log --diff-filter=M --format=%H -1 -- LICENSE`) remain available to their recipients under MIT for those copies.
