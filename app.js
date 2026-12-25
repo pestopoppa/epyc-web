@@ -11,7 +11,7 @@ const dialog = document.querySelector("dialog");
 const detail = document.querySelector("[data-detail]");
 
 const DEFAULT_HEADLINE_LEVERS = 6;
-const KERNEL_REPO_URL = "https://github.com/pestopoppa/llama.cpp/tree/production-consolidated-v12";
+const KERNEL_REPO_URL = "https://github.com/pestopoppa/llama.cpp";
 
 const esc = (value) =>
   String(value == null ? "" : value).replace(
@@ -83,15 +83,17 @@ const productionTrackInfo = () => {
   const prod = (catalog && catalog.tracks && catalog.tracks.production) || {};
   const rawLabel = prod.short_label
     ? String(prod.short_label).replace(/^Production\s+/i, "")
-    : "v12";
-  const commit = prod.commit ? String(prod.commit) : "fdfabc802";
-  const rawBuild = prod.binary_id ? String(prod.binary_id) : "b11498";
+    : "v13.1";
+  const commit = prod.commit ? String(prod.commit) : "b50185a54";
+  const rawBuild = prod.binary_id ? String(prod.binary_id) : "b11518";
   const build = rawBuild.startsWith("b") ? rawBuild : "b" + rawBuild;
-  const tag = prod.tag ? String(prod.tag) : "production-consolidated-v12";
+  const tag = prod.tag ? String(prod.tag) : "production-consolidated-v13.1";
   const releaseUrl = prod.release_url
     ? String(prod.release_url)
     : "https://github.com/pestopoppa/llama.cpp/releases/tag/" + tag;
-  return { rawLabel, commit, build, tag, releaseUrl, repoUrl: prod.repo_url || KERNEL_REPO_URL };
+  const repoUrl = prod.repo_url || KERNEL_REPO_URL;
+  const treeUrl = repoUrl + "/tree/" + encodeURIComponent(tag);
+  return { rawLabel, commit, build, tag, releaseUrl, repoUrl, treeUrl };
 };
 
 const facts = (pairs) =>
@@ -638,7 +640,7 @@ function renderLevers() {
               " eras)",
       ) +
       ' · <a class="inline-link" href="' +
-      esc(KERNEL_REPO_URL) +
+      esc(productionTrackInfo().treeUrl) +
       '" target="_blank" rel="noopener noreferrer">View commits on GitHub ↗</a>';
   }
 
@@ -690,7 +692,7 @@ function renderLevers() {
             "</button>"
           : "") +
         '<a class="ghost-btn" href="' +
-        esc(KERNEL_REPO_URL) +
+        esc(productionTrackInfo().treeUrl) +
         '" target="_blank" rel="noopener noreferrer">Kernel GitHub ↗</a>' +
       "</div>";
   }
@@ -997,6 +999,7 @@ function openModelPopup(modelId) {
 function renderDetail() {
   if (!selected) return;
   const { view, activeId } = applyQuantVariant(selected, quantVariant);
+  const { rawLabel, treeUrl } = productionTrackInfo();
   const panelHtml =
     renderCtxNpMatrix(view, renderQuantToggle(selected, activeId)) +
     renderBandwidthStrip(view) +
@@ -1020,8 +1023,10 @@ function renderDetail() {
       "</strong> · " +
       esc(view.spec) +
       ' · <a class="inline-link" href="' +
-      esc(KERNEL_REPO_URL) +
-      '" target="_blank" rel="noopener noreferrer">v12 on GitHub ↗</a>' +
+      esc(treeUrl) +
+      '" target="_blank" rel="noopener noreferrer">' +
+      esc(rawLabel) +
+      " on GitHub ↗</a>" +
       "</div>" +
       (view.public_summary
         ? '<details class="detail-accordion compact"><summary>Detailed model summary</summary><p>' +
