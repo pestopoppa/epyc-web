@@ -81,9 +81,7 @@ const pickProdValue = (item, fallback) => {
 
 const productionTrackInfo = () => {
   const prod = (catalog && catalog.tracks && catalog.tracks.production) || {};
-  const rawLabel = prod.short_label
-    ? String(prod.short_label).replace(/^Production\s+/i, "")
-    : "v13.1";
+  const rawLabel = String(prod.short_label || prod.id || "v13.1").replace(/^Production\s+/i, "");
   const commit = prod.commit ? String(prod.commit) : "b50185a54";
   const rawBuild = prod.binary_id ? String(prod.binary_id) : "b11518";
   const build = rawBuild.startsWith("b") ? rawBuild : "b" + rawBuild;
@@ -586,6 +584,7 @@ function renderLeverRows(list) {
 
 function renderLevers() {
   if (!leversBody) return;
+  const { tag: prodTag, treeUrl } = productionTrackInfo();
   const totalMilestones = leverEras.reduce(
     (sum, era) => sum + ((era.items && era.items.length) || 0),
     0,
@@ -640,7 +639,7 @@ function renderLevers() {
               " eras)",
       ) +
       ' · <a class="inline-link" href="' +
-      esc(productionTrackInfo().treeUrl) +
+      esc(treeUrl) +
       '" target="_blank" rel="noopener noreferrer">View commits on GitHub ↗</a>';
   }
 
@@ -664,7 +663,7 @@ function renderLevers() {
         historyStage === 0
           ? "Latest highlights shown — expand for full campaign history or browse source commits on GitHub."
           : hasMore
-            ? "Step back progressively from production-consolidated-v12 through v11 → C27 → C25 → v10 → v1."
+            ? `Step back progressively from ${prodTag} through earlier eras to v1.`
             : "Full kernel improvement timeline displayed back to v1.",
       ) +
       "</span>" +
@@ -692,7 +691,7 @@ function renderLevers() {
             "</button>"
           : "") +
         '<a class="ghost-btn" href="' +
-        esc(productionTrackInfo().treeUrl) +
+        esc(treeUrl) +
         '" target="_blank" rel="noopener noreferrer">Kernel GitHub ↗</a>' +
       "</div>";
   }
