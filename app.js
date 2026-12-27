@@ -81,11 +81,11 @@ const pickProdValue = (item, fallback) => {
 
 const productionTrackInfo = () => {
   const prod = (catalog && catalog.tracks && catalog.tracks.production) || {};
-  const rawLabel = String(prod.short_label || prod.id || "v13.1").replace(/^Production\s+/i, "");
-  const commit = prod.commit ? String(prod.commit) : "b50185a54";
-  const rawBuild = prod.binary_id ? String(prod.binary_id) : "b11518";
+  const rawLabel = String(prod.short_label || prod.id || "v14").replace(/^Production\s+/i, "");
+  const commit = prod.commit ? String(prod.commit) : "3be46ad2a";
+  const rawBuild = prod.binary_id ? String(prod.binary_id) : "b11551";
   const build = rawBuild.startsWith("b") ? rawBuild : "b" + rawBuild;
-  const tag = prod.tag ? String(prod.tag) : "production-consolidated-v13.1";
+  const tag = prod.tag ? String(prod.tag) : "production-consolidated-v14";
   const releaseUrl = prod.release_url
     ? String(prod.release_url)
     : "https://github.com/pestopoppa/llama.cpp/releases/tag/" + tag;
