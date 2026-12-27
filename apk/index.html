@@ -41,16 +41,16 @@
 <body>
   <main class="card">
     <h1>UFH Intranet APK</h1>
-    <p class="meta">Android client (<code>org.epyc.ufh.intranet</code> v0.1.1, LAN-only). Enter password to decrypt and download locally in your browser.</p>
+    <p class="meta">Android client (<code>org.epyc.ufh.intranet</code> v0.1.2, LAN-only). Enter password to decrypt and download locally in your browser.</p>
     <form id="f" autocomplete="off">
       <input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required />
       <button id="btn" type="submit">Decrypt &amp; Download APK</button>
     </form>
     <div id="status" role="status" aria-live="polite"></div>
-    <a id="dl-link" download="ufh-intranet-v0.1.1-debug.apk">Tap here if download did not start</a>
+    <a id="dl-link" download="ufh-intranet-v0.1.2-debug.apk">Tap here if download did not start</a>
   </main>
   <script>
-    const EXPECTED_SHA256 = "d6b61d0f903ce5f1e3957a6d9beba37b719fa6a9f9b36c6ab3fa1bc03ce271e5";
+    const EXPECTED_SHA256 = "111b512785a54152e17179c98556af0473875cf3be2c581f7ce1648e4000b865";
     const statusEl = document.getElementById("status");
     const btn = document.getElementById("btn");
     const pwEl = document.getElementById("pw");
@@ -76,7 +76,7 @@
       if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
       try {
         setStatus("Fetching encrypted package (~9 MB)...");
-        const resp = await fetch("./ufh-intranet.apk.enc?v=0.1.1", { cache: "no-store" });
+        const resp = await fetch("./ufh-intranet.apk.enc?v=0.1.2", { cache: "no-store" });
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const raw = new Uint8Array(await resp.arrayBuffer());
         if (raw.length < 53 || raw[0] !== 0x45 || raw[1] !== 0x50 || raw[2] !== 0x59 || raw[3] !== 0x43 || raw[4] !== 1) {
